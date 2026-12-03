@@ -7,6 +7,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@org.junit.jupiter.api.extension.ExtendWith(UiFailureEvidence.class)
 @Tag("ui")
 class ShopUiTest extends BaseUiTest {
 
@@ -159,3 +160,4 @@ class ShopUiTest extends BaseUiTest {
                 .contains("Thank you for your order"));
     }
 }
+
