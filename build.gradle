@@ -24,6 +24,7 @@ dependencies {
     testImplementation 'io.rest-assured:rest-assured:5.5.0'
     testImplementation 'org.assertj:assertj-core:3.26.3'
     testImplementation 'org.mockito:mockito-core:5.14.2'
+    testImplementation 'org.seleniumhq.selenium:selenium-java:4.54.0'
 }
 
 def selectedTag = providers.gradleProperty('tag').orNull
@@ -36,11 +37,18 @@ tasks.named('test', Test) {
         }
     }
 
-    // Ensure consistent locale for RestAssured tests.
     systemProperty 'user.language', 'en'
     systemProperty 'user.country', 'US'
 
-    ['env', 'baseUri', 'test.productId'].each { propertyName ->
+    [
+        'env',
+        'baseUri',
+        'test.productId',
+        'ui.baseUrl',
+        'ui.browser',
+        'ui.headless'
+    ].each { propertyName ->
+
         def value = System.getProperty(propertyName)
 
         if (value != null && !value.isBlank()) {
