@@ -1,0 +1,28 @@
+Obtained Jenkinsfile from git https://github.com/Mecilla/test-automation-final-project.git
+[2026-12-03T18:37:19.623Z] CartApiTest > Product selection to cart price calculation PASSED
+[2026-12-03T18:37:19.885Z] CartApiTest > Cart item CRUD operations PASSED
+[2026-12-03T18:37:19.885Z] NegativeApiTest > Unknown product inventory returns 404 PASSED
+[2026-12-03T18:37:19.885Z] NegativeApiTest > Unknown product returns 404 PASSED
+[2026-12-03T18:37:20.149Z] NegativeApiTest > Unknown order returns 404 PASSED
+[2026-12-03T18:37:20.150Z] ProductApiTest > Verify product inventory PASSED
+[2026-12-03T18:37:20.150Z] ProductApiTest > List all products PASSED
+[2026-12-03T18:37:20.150Z] ProductApiTest > Map product response to POJO PASSED
+[2026-12-03T18:37:20.150Z] ProductApiTest > Find product by ID PASSED
+[2026-12-03T18:37:23.440Z] ShopUiTest > Catalog displays product names and a positive price PASSED
+[2026-12-03T18:37:25.351Z] ShopUiTest > Checkout validates customer information PASSED
+[2026-12-03T18:37:26.726Z] ShopUiTest > E2E: Login, product details and cart PASSED
+[2026-12-03T18:37:28.112Z] ShopUiTest > Valid login opens product catalog PASSED
+[2026-12-03T18:37:29.488Z] ShopUiTest > Incorrect password is rejected PASSED
+[2026-12-03T18:37:30.869Z] ShopUiTest > Username is required PASSED
+[2026-12-03T18:37:32.784Z] ShopUiTest > E2E: Complete checkout journey PASSED
+[2026-12-03T18:37:34.701Z] ShopUiTest > Removing product clears cart badge PASSED
+[2026-12-03T18:37:36.620Z] ShopUiTest > Locked user cannot log in PASSED
+[2026-12-03T18:37:38.008Z] ShopUiTest > Product details match catalog information PASSED
+[2026-12-03T18:37:39.385Z] ShopUiTest > Adding product updates cart badge PASSED
+[2026-12-03T18:37:40.764Z] ShopUiTest > Password is required PASSED
+[2026-12-03T18:37:40.764Z] BUILD SUCCESSFUL in 25s
+[2026-12-03T18:37:50.536Z] Report successfully generated to C:\Users\ali_c\.jenkins\workspace\Test-Automation-Final-Project\build\reports\allure-report\allureReport
+[2026-12-03T18:37:50.536Z] BUILD SUCCESSFUL in 9s
+[2026-12-03T18:37:52.638Z] Recording test results
+[2026-12-03T18:37:52.808Z] Archiving artifacts
+Finished: SUCCESS

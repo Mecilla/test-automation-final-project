@@ -1,141 +1,236 @@
-# Electronics Store — API Testing Starter (Java 21)
+# Test Automation Final Project
 
-Starter project for the final API testing assignment, using **Gradle 9.9.0**, **JUnit Jupiter 6.1.3**, **Rest Assured**, and **Java 21**. The provided `electronics-store-0.0.1-SNAPSHOT.jar` is a standalone Spring Boot application that acts as the **system under test (SUT)**. The Gradle project contains the *tests*, not the store application source code.
+## Author
 
-> **Important:** Start the store in one terminal, then run the Gradle tests in a second terminal. `./gradlew test` does **not** start the store automatically.
+- Student: Ali Cem Gulcicek
+- Neptun Code: B5ZJ97
+- Course: Software Test Automatization in Practice
+- Institution: PPKE ITK
 
-## Requirements
+## Project Overview
 
-- **JDK 21** installed and available as `java` and `javac`. Check with `java -version` and `javac -version`.
-- An internet connection on the first Gradle run to download Gradle and Maven dependencies.
-- Free TCP port **8080** for the default store configuration.
-- No system-wide Gradle installation is needed: this project includes the Gradle Wrapper.
+This project implements automated API and web UI testing using Java 21.
+The API and UI are separate systems under test, as specified by the course instructor.
 
-## 1. Start the Electronics Store API
+- API: Electronics Store backend
+- UI: https://www.saucedemo.com/
 
-Open a terminal **in the extracted project directory** (the folder containing `build.gradle` and the JAR), then run:
+## Technology Stack
 
-```bash
-java -jar electronics-store-0.0.1-SNAPSHOT.jar
-```
+- Java 21
+- Gradle 9.9.0
+- JUnit Jupiter
+- REST Assured
+- Selenium WebDriver
+- Allure Report
+- Jenkins
+- Git and GitHub
 
-On Windows PowerShell or Command Prompt, the same `java -jar ...` command works. Keep this terminal open while running the tests. A successful startup ends with a log line similar to `Started ElectronicsStoreApplication`. The process stops when you press **Ctrl+C**.
+## Prerequisites
 
-The bundled JAR listens on **http://localhost:8080** and uses the Spring context path `/api`. Its controllers add another `/api`, so the complete REST base URL for the starter tests is:
+- JDK 21
+- Microsoft Edge or another supported browser
+- Internet connection for dependencies and UI tests
+- Git
+- Jenkins for CI execution
 
-```text
-http://localhost:8080/api/api
-```
+The Gradle Wrapper is included. A separate Gradle installation is not required.
 
-**Verify that the server is running** from a second terminal:
+## Project Structure
 
-```bash
-curl http://localhost:8080/api/api/products
-```
+- config: Centralized API and UI configuration
+- helpers: Shared request specifications
+- pojos: Java response models
+- services: Reusable API service methods
+- pages: Selenium Page Object Model
+- tests: API and UI test classes
+- src/test/resources: Environment and reporting configuration
+- Jenkinsfile: Continuous integration pipeline
+- docs: AI usage documentation and execution evidence
 
-You should receive a JSON list of products containing `laptop1` (a gaming laptop). Alternatively, open the URL in a browser.
+## Running the Tests
 
-Documentation UI: [http://localhost:8080/api/swagger-ui/index.html](http://localhost:8080/api/swagger-ui/index.html)  
-OpenAPI JSON: [http://localhost:8080/api/api-docs](http://localhost:8080/api/api-docs)
+Clone the repository and open its root directory.
 
-### If port 8080 is already taken
+Start the API backend in a separate terminal:
 
-Start the JAR on another port, for example **18080**:
+    java -jar electronics-store-0.0.1-SNAPSHOT.jar
 
-```bash
-java -jar electronics-store-0.0.1-SNAPSHOT.jar --server.port=18080
-```
+Run all tests on Windows:
 
-The new products endpoint is `http://localhost:18080/api/api/products`. When running Gradle tests, supply the matching base URL as shown below. **Do not remove either `/api` segment.**
+    .\gradlew.bat clean test "-Dui.headless=true"
 
-## 2. Run the starter tests
+Run only API tests:
 
-With the store running in another terminal, use the Gradle Wrapper from the project directory.
+    .\gradlew.bat test -Ptag=api --rerun-tasks
 
-**macOS / Linux:**
+Run only UI tests:
 
-```bash
-./gradlew clean test
-```
+    .\gradlew.bat test -Ptag=ui "-Dui.headless=true" --rerun-tasks
 
-If needed, enable the executable bit with `chmod +x gradlew` first.
+Run UI end-to-end tests:
 
-**Windows PowerShell / Command Prompt:**
+    .\gradlew.bat test -Ptag=e2e "-Dui.headless=true" --rerun-tasks
 
-```powershell
-.\gradlew.bat clean test
-```
+## Configuration
 
-The first run downloads **Gradle 9.9.0** and the project's dependencies. If you don't have an internet connection or access to Maven Central, the build may fail during dependency resolution.
+API settings are stored in src/test/resources/config.properties and
+the env directory.
 
-**Optional settings (macOS / Linux):**
+The default API base URL is:
 
-```bash
-# Select the example QA config (currently points to the same bundled server).
-./gradlew test -Denv=qa
+    http://localhost:8080/api/api
 
-# Use a server started on port 18080.
-./gradlew test -DbaseUri=http://localhost:18080/api/api
+UI settings are stored in src/test/resources/ui.properties.
 
-# Override which existing product ID the starter tests inspect.
-./gradlew test -Dtest.productId=monitor1
+The UI configuration includes the application URL, browser,
+headless mode and explicit wait timeout.
 
-# Run one test class only.
-./gradlew test --tests 'com.testautomation.tests.ProductApiTest'
-```
+Runtime overrides can be provided through Java system properties.
 
-On Windows, replace `./gradlew` with `.\gradlew.bat`. Quoting rules for the `--tests` argument may differ between PowerShell and Command Prompt.
+Example:
 
-The test HTML report is written to:
+    .\gradlew.bat test "-Dui.browser=edge" "-Dui.headless=true"
 
-```text
-build/reports/tests/test/index.html
-```
+No private credentials are required by the demo applications.
+The SauceDemo login uses its publicly provided demonstration credentials.
 
-## 3. Project structure
+## API Test Coverage
 
-```text
-build.gradle                               Gradle build and test dependencies
-gradlew, gradlew.bat                       Cross-platform Gradle Wrapper
-gradle/wrapper/                            Pinned Gradle version and bootstrap JAR
-electronics-store-0.0.1-SNAPSHOT.jar       Bundled backend system under test
-src/test/java/com/testautomation/
-  config/Config.java                       Configuration loading and overrides
-  helpers/RequestSpecFactory.java          Shared Rest Assured request setup
-  services/ProductService.java             Product API wrapper
-  pojos/Product.java                       Product response POJO
-  tests/ProductApiTest.java                Example JUnit API tests
-src/test/resources/
-  config.properties                        Default profile: dev
-  env/dev.properties                       Local API and timeout settings
-  env/qa.properties                        Example QA profile
-```
+The API suite contains 9 tests.
 
-The included tests demonstrate list lookup, lookup by ID, inventory, and mapping JSON into a POJO. They are **starter examples, not the full final assignment**; extend them with meaningful API and UI coverage according to the separately provided rubric.
+### ProductApiTest
 
-## 4. Troubleshooting
+- Retrieve all products
+- Retrieve a product by ID
+- Verify product inventory
+- Map product responses to Java POJOs
 
-| Problem | What to check |
-| --- | --- |
-| `Connection refused` / tests cannot connect | Is the JAR still running? Does the configured `baseUri` point to the correct port? |
-| HTTP `404` at `/api/products` | This bundled server's product endpoint is `/api/api/products` (two `/api` segments). |
-| Port 8080 already in use | Stop the other application or use `--server.port=18080`, and override `-DbaseUri`. |
-| `JAVA_HOME` / toolchain error | Install **JDK 21** and ensure the IDE and terminal use it. |
-| Gradle dependency download fails | Check internet/proxy access to Gradle distributions and Maven Central. |
-| Tests work in terminal but fail in IDE | Confirm JDK 21, project reimport, the selected Gradle Wrapper, and the currently running server. |
-| QA profile returns 404 or connection errors | Check `src/test/resources/env/qa.properties` and the target server URL. |
+### NegativeApiTest
 
-### Version notes
+- Unknown product returns HTTP 404
+- Unknown product inventory returns HTTP 404
+- Unknown order returns HTTP 404
 
-- **Gradle:** 9.9.0 (Wrapper downloads this pinned version; the distribution checksum is verified).
-- **JUnit:** 6.1.3 (the JUnit BOM aligns Jupiter and Platform components; Gradle's `junit-platform-launcher` is declared explicitly).
-- **Java:** 21 for compiling/running tests. The bundled JAR's application classes also run on Java 21.
-- Other testing libraries remain at their starter versions intentionally, avoiding unrelated dependency/API changes during the JUnit/Gradle upgrade.
-- The bundled store is a **prebuilt binary**. Its Spring Boot dependencies are not upgraded by changing this test project's `build.gradle`. Rebuilding/upgrading the backend requires the store's source project.
+### CartApiTest
 
-No global Gradle installation is needed. For maintainers wishing to refresh the Wrapper's bootstrap scripts/JAR in addition to its pinned distribution, run the Wrapper upgrade task twice on a machine with network access:
+- Cart item create, read, update and delete operations
+- Product selection followed by cart price calculation
 
-```bash
-./gradlew wrapper --gradle-version=9.9.0
-./gradlew wrapper
-```
+Cart tests use independent test data and cleanup operations.
+
+## UI Test Coverage
+
+The UI suite contains 12 tests.
+
+- Successful login
+- Incorrect password
+- Locked user
+- Missing username
+- Missing password
+- Product catalog information
+- Product details consistency
+- Adding a product to the cart
+- Removing a product
+- Checkout field validation
+- End-to-end product details and shopping cart journey
+- End-to-end complete checkout journey
+
+The Page Object Model separates browser interactions from assertions.
+Explicit waits and stable selectors are used instead of fixed delays.
+
+Each UI test has an independent browser lifecycle.
+
+## Reporting
+
+Generate the Allure report after executing the tests:
+
+    .\gradlew.bat allureReport
+
+Report directory:
+
+    build/reports/allure-report/allureReport
+
+Raw Allure results:
+
+    build/allure-results
+
+To view the report using a local web server:
+
+    .\gradlew.bat allureServe
+
+Standard Gradle HTML reports are also available in:
+
+    build/reports/tests/test
+
+UI test failure handling captures browser screenshots before
+browser cleanup and attaches them to Allure.
+
+## Jenkins Continuous Integration
+
+The Jenkinsfile defines a declarative pipeline.
+
+### Jenkins Setup
+
+1. Start Jenkins using a supported Java installation.
+2. Install the recommended plugins, including Git and Pipeline.
+3. Create a Pipeline job named Test-Automation-Final-Project.
+4. Select Pipeline script from SCM.
+5. Select Git and enter the repository URL.
+6. Select the main branch.
+7. Set the script path to Jenkinsfile.
+8. Configure repository credentials if required.
+9. Save the job and select Build Now.
+
+The local Jenkins instance was configured on port 8081.
+
+### Pipeline Workflow
+
+1. Check out the repository.
+2. Start the Electronics Store backend on port 18080.
+3. Wait until the products API is available.
+4. Run all API and headless UI tests.
+5. Generate the Allure report.
+6. Publish JUnit test results.
+7. Archive Allure results, report ZIP and diagnostic artifacts.
+8. Stop the backend process.
+
+The generated Allure ZIP can be downloaded from the Jenkins build artifacts.
+
+## Verified Results
+
+The following results were observed on December 3, 2026:
+
+| Suite | Passed | Failed |
+| --- | ---: | ---: |
+| API | 9 | 0 |
+| UI | 12 | 0 |
+| Total | 21 | 0 |
+
+Local Gradle execution: BUILD SUCCESSFUL
+
+Local Allure report: 21 passed, 0 failed, 0 broken, 0 skipped.
+
+Jenkins Build #1: SUCCESS
+
+See docs/evidence for execution evidence.
+
+## AI-Assisted Development
+
+AI was used incrementally for test generation, framework development,
+debugging, reporting and continuous integration.
+
+Generated solutions were executed and checked during development.
+See [AI usage documentation](docs/ai-usage.md) for details.
+
+## Limitations
+
+The UI tests depend on the availability of the external
+SauceDemo demonstration website.
+
+The Jenkins pipeline is configured for a Windows agent with Java 21
+and Microsoft Edge available.
+
+## Jenkins Execution Screenshot
+
+![Jenkins Build 1](docs/evidence/jenkins-build-1.png)
