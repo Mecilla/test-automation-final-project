@@ -10,14 +10,13 @@ import org.junit.jupiter.api.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+@Tag("api")
 public class ProductApiTest {
 
     private static ProductService products;
 
     private static String productId() {
-        return System.getProperty("test.productId",
-                Config.get("test.productId") != null ? Config.get("test.productId") : "demo");
+        return Config.get("test.productId");
     }
 
     @BeforeAll
@@ -26,49 +25,61 @@ public class ProductApiTest {
     }
 
     @Test
-    @Order(1)
+    @DisplayName("List all products")
     void get_all_products_ok() {
+
         Response res = products.getAllProducts();
+
         assertThat(res.statusCode()).isEqualTo(200);
-        assertThat(res.contentType()).contains(ContentType.JSON.toString());
-        assertThat(res.jsonPath().getList("$")).isNotNull();
+        assertThat(res.contentType())
+            .contains(ContentType.JSON.toString());
+        assertThat(res.jsonPath().getList("$")).isNotEmpty();
     }
 
     @Test
-    @Order(2)
+    @DisplayName("Find product by ID")
     void get_product_by_id_ok() {
+
         Response res = products.getProduct(productId());
+
         assertThat(res.statusCode()).isEqualTo(200);
-        assertThat(res.contentType()).contains(ContentType.JSON.toString());
-        assertThat(res.jsonPath().getString("productId")).isNotNull();
+        assertThat(res.jsonPath().getString("productId"))
+            .isEqualTo(productId());
     }
 
     @Test
-    @Order(3)
+    @DisplayName("Verify product inventory")
     void get_inventory_for_product_ok() {
+
         Response res = products.getInventory(productId());
+
         assertThat(res.statusCode()).isEqualTo(200);
-        assertThat(res.contentType()).contains(ContentType.JSON.toString());
-        assertThat(res.jsonPath().getMap("$")).isNotNull();
+
+        assertThat(res.jsonPath().getString("productId"))
+            .isEqualTo(productId());
+
+        int total = res.jsonPath().getInt("totalStock");
+        int reserved = res.jsonPath().getInt("reservedQuantity");
+        int available = res.jsonPath().getInt("availableQuantity");
+
+        assertThat(available).isEqualTo(total - reserved);
     }
 
     @Test
-    @Order(4)
-    @DisplayName("Get product maps to Product POJO and all fields are present")
+    @DisplayName("Map product response to POJO")
     void get_product_maps_to_pojo_with_all_fields() {
+
         Response res = products.getProduct(productId());
+
         assertThat(res.statusCode()).isEqualTo(200);
 
-        // Map JSON -> Product POJO using Gson
-        Product p = new Gson().fromJson(res.asString(), Product.class);
+        Product p = new Gson().fromJson(
+            res.asString(), Product.class);
 
-        // Basic presence assertions
         assertThat(p).isNotNull();
-        assertThat(p.getProductId()).isNotBlank();
+        assertThat(p.getProductId()).isEqualTo(productId());
         assertThat(p.getName()).isNotBlank();
         assertThat(p.getCategory()).isNotBlank();
-
-        // Numeric fields should be present (you can tighten to >= 0 if your API guarantees)
         assertThat(p.getPrice()).isNotNull();
         assertThat(p.getStockQuantity()).isNotNull();
         assertThat(p.getReservedQuantity()).isNotNull();
